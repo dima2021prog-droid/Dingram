@@ -1,148 +1,117 @@
 package com.dingram.app
 
+import android.app.Activity
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import android.text.InputType
-import android.app.Activity
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.card.MaterialCardView
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(buildScreen())
+        try {
+            setContentView(createScreen())
+        } catch (error: Exception) {
+            Toast.makeText(this, "Не удалось открыть Dingram: ${error.javaClass.simpleName}", Toast.LENGTH_LONG).show()
+            finish()
+        }
     }
 
-    private fun buildScreen(): View {
+    private fun createScreen(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(26), dp(24), dp(26), dp(24))
-            setBackgroundColor(0xFF11121A.toInt())
+            setPadding(dp(24), dp(24), dp(24), dp(24))
+            setBackgroundColor(Color.rgb(17, 18, 26))
         }
-
         val logo = TextView(this).apply {
             text = "D"
-            textSize = 34f
+            textSize = 32f
+            typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setTextColor(0xFFFFFFFF.toInt())
-            setBackgroundColor(0xFF6C63FF.toInt())
-            setPadding(dp(22), dp(12), dp(22), dp(12))
+            setTextColor(Color.WHITE)
+            background = shape(0xFF6C63FF.toInt(), 18)
+            setPadding(dp(24), dp(12), dp(24), dp(12))
         }
-
         val title = TextView(this).apply {
             text = "Dingram"
-            textSize = 32f
+            textSize = 30f
             gravity = Gravity.CENTER
-            setTextColor(0xFFFFFFFF.toInt())
-            setPadding(0, dp(18), 0, dp(5))
+            setTextColor(Color.WHITE)
+            setPadding(0, dp(16), 0, dp(4))
         }
-
         val subtitle = TextView(this).apply {
             text = "Общение без лишнего."
             textSize = 15f
             gravity = Gravity.CENTER
             setTextColor(0xFF9A9BA8.toInt())
         }
-
-        val card = MaterialCardView(this).apply {
-            radius = dp(22).toFloat()
-            cardElevation = 0f
-            setCardBackgroundColor(0xFF1B1D29.toInt())
-            strokeWidth = dp(1)
-            strokeColor = 0xFF2A2C3B.toInt()
-        }
-
-        val form = LinearLayout(this).apply {
+        val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(22), dp(20), dp(20))
+            background = shape(0xFF1B1D29.toInt(), 20)
         }
-
         val heading = TextView(this).apply {
             text = "Добро пожаловать"
             textSize = 21f
-            setTextColor(0xFFFFFFFF.toInt())
+            setTextColor(Color.WHITE)
         }
-
         val description = TextView(this).apply {
             text = "Введи номер телефона, чтобы начать."
             textSize = 14f
             setTextColor(0xFF9A9BA8.toInt())
-            setPadding(0, dp(8), 0, dp(20))
+            setPadding(0, dp(8), 0, dp(16))
         }
-
-        val phoneLayout = TextInputLayout(this).apply {
-            hint = "Номер телефона"
-            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
-            setBoxStrokeColor(0xFF6C63FF.toInt())
-        }
-
-        val phoneInput = TextInputEditText(phoneLayout.context).apply {
-            inputType = InputType.TYPE_CLASS_PHONE
-            setTextColor(0xFFFFFFFF.toInt())
-            setHintTextColor(0xFF77798A.toInt())
+        val phone = EditText(this).apply {
             hint = "+49 000 000000"
+            inputType = InputType.TYPE_CLASS_PHONE
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            setHintTextColor(0xFF77798A.toInt())
+            backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF6C63FF.toInt())
         }
-        phoneLayout.addView(phoneInput, ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
-
-        val button = MaterialButton(this).apply {
+        val button = Button(this).apply {
             text = "Продолжить"
             isAllCaps = false
-            cornerRadius = dp(14)
-            setBackgroundColor(0xFF6C63FF.toInt())
-            setTextColor(0xFFFFFFFF.toInt())
             setOnClickListener {
-                val phone = phoneInput.text?.toString()?.trim().orEmpty()
-                if (phone.isBlank()) {
-                    phoneLayout.error = "Введи номер телефона"
+                if (phone.text.toString().isBlank()) {
+                    phone.error = "Введи номер телефона"
                 } else {
-                    phoneLayout.error = null
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Вход через Telegram подключим на следующем этапе.",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    Toast.makeText(this@MainActivity, "Подключение Telegram появится в следующем обновлении.", Toast.LENGTH_LONG).show()
                 }
             }
         }
-
-        val note = TextView(this).apply {
-            text = "Это первая версия интерфейса. Авторизация и чаты появятся после подключения Telegram."
-            textSize = 12f
-            gravity = Gravity.CENTER
-            setTextColor(0xFF77798A.toInt())
-            setPadding(dp(8), dp(18), dp(8), 0)
-        }
-
-        form.addView(heading)
-        form.addView(description)
-        form.addView(phoneLayout)
-        form.addView(button, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(52)
-        ).apply { topMargin = dp(18) })
-        card.addView(form)
-
+        panel.addView(heading)
+        panel.addView(description)
+        panel.addView(phone, LinearLayout.LayoutParams(-1, dp(54)))
+        panel.addView(button, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(14) })
         root.addView(logo)
         root.addView(title)
         root.addView(subtitle)
-        root.addView(card, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(34) })
+        root.addView(panel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(30) })
+        val note = TextView(this).apply {
+            text = "Первая версия интерфейса. Авторизация и чаты будут подключены отдельно."
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(0xFF77798A.toInt())
+            setPadding(dp(8), dp(16), dp(8), 0)
+        }
         root.addView(note)
         return root
     }
 
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+    private fun shape(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radius).toFloat()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
