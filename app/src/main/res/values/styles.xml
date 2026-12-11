@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Dingram" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#6C63FF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:statusBarColor">#11121A</item>
+        <item name="android:navigationBarColor">#11121A</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#11121A</item>
+    </style>
+</resources>
