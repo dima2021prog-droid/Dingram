@@ -34,7 +34,7 @@ class MainActivity : Activity() {
             settings.userAgentString = settings.userAgentString
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    progress.visibility = View.GONE
+                    progress.setVisibility(View.GONE)
                 }
 
                 override fun onReceivedError(
