@@ -18,31 +18,29 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
-    private lateinit var root: LinearLayout
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(7, 9, 14)
-        window.navigationBarColor = Color.rgb(7, 9, 14)
+        window.statusBarColor = Color.BLACK
+        window.navigationBarColor = Color.BLACK
 
-        root = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(7, 9, 14))
-            setPadding(dp(10), dp(8), dp(10), dp(7))
+            setBackgroundColor(Color.BLACK)
+            setPadding(dp(14), dp(8), dp(14), dp(8))
         }
 
-        root.addView(buildHeader(), LinearLayout.LayoutParams(-1, dp(58)))
+        root.addView(buildHeader(), LinearLayout.LayoutParams(-1, dp(82)))
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.rgb(12, 15, 22))
+            setBackgroundColor(Color.BLACK)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.databaseEnabled = true
             settings.loadsImagesAutomatically = true
             settings.javaScriptCanOpenWindowsAutomatically = true
             settings.setSupportMultipleWindows(false)
-            settings.userAgentString = settings.userAgentString
             webViewClient = object : WebViewClient() {
                 override fun onReceivedError(
                     view: WebView?,
@@ -56,126 +54,113 @@ class MainActivity : Activity() {
             }
             webChromeClient = WebChromeClient()
         }
-        val webParams = LinearLayout.LayoutParams(-1, 0, 1f).apply {
-            topMargin = dp(9)
+
+        root.addView(webView, LinearLayout.LayoutParams(-1, 0, 1f).apply {
+            topMargin = dp(7)
             bottomMargin = dp(9)
-        }
-        root.addView(webView, webParams)
+        })
         root.addView(buildDock(), LinearLayout.LayoutParams(-1, dp(66)))
 
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         setContentView(root)
 
-        if (savedInstanceState == null) {
-            webView.loadUrl(TELEGRAM_URL)
-        } else {
-            webView.restoreState(savedInstanceState)
-        }
+        if (savedInstanceState == null) webView.loadUrl(TELEGRAM_URL)
+        else webView.restoreState(savedInstanceState)
     }
 
     private fun buildHeader(): View {
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(13), 0, dp(8), 0)
-            background = glassBackground(0xE8171D29.toInt(), 22)
-        }
-
-        val mark = TextView(this).apply {
-            text = "D"
-            textSize = 21f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFF42B9FF.toInt(), 0xFF2475E8.toInt())
-            ).apply { cornerRadius = dp(13).toFloat() }
-        }
-        header.addView(mark, LinearLayout.LayoutParams(dp(39), dp(39)))
-
-        val brand = LinearLayout(this).apply {
+        val wrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), 0, 0, 0)
         }
-        brand.addView(TextView(this).apply {
+
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val title = TextView(this).apply {
             text = "Dingram"
-            textSize = 17f
-            setTextColor(0xFFF4F7FC.toInt())
+            textSize = 29f
+            setTextColor(Color.WHITE)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             includeFontPadding = false
-        })
-        brand.addView(TextView(this).apply {
-            text = "YOUR SPACE. YOUR MESSAGES."
-            textSize = 8f
-            letterSpacing = 0.12f
-            setTextColor(0xFF8492A8.toInt())
-            includeFontPadding = false
-            setPadding(0, dp(3), 0, 0)
-        })
-        header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        row.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
 
-        val menu = TextView(this).apply {
-            text = "•••"
-            textSize = 19f
+        val settings = TextView(this).apply {
+            text = "⚙"
+            textSize = 22f
             gravity = Gravity.CENTER
-            setTextColor(0xFFE4ECF8.toInt())
-            background = roundedBackground(0x242E9FFF, 15, 0x335DADFF)
+            setTextColor(Color.WHITE)
+            background = outlineBackground(Color.BLACK, 50)
             isClickable = true
             isFocusable = true
             setOnClickListener { showAppMenu(it) }
         }
-        header.addView(menu, LinearLayout.LayoutParams(dp(42), dp(42)))
-        return header
+        row.addView(settings, LinearLayout.LayoutParams(dp(46), dp(46)))
+
+        val sub = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(2), dp(7), 0, 0)
+        }
+        sub.addView(TextView(this).apply {
+            text = "⠿"
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            includeFontPadding = false
+        })
+        sub.addView(TextView(this).apply {
+            text = "ЛИЧНОЕ ПРОСТРАНСТВО  ·  MESSENGER"
+            textSize = 9f
+            letterSpacing = 0.18f
+            setTextColor(0xFFBDBDBD.toInt())
+            includeFontPadding = false
+            setPadding(dp(7), 0, 0, 0)
+        })
+
+        wrap.addView(row)
+        wrap.addView(sub)
+        return wrap
     }
 
     private fun buildDock(): View {
         val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(7), dp(5), dp(7), dp(5))
-            background = glassBackground(0xE8171D29.toInt(), 22)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            background = outlineBackground(Color.BLACK, 40)
         }
-        dock.addView(dockAction("‹", "НАЗАД") {
-            if (webView.canGoBack()) webView.goBack()
-        }, LinearLayout.LayoutParams(0, -1, 1f))
-        dock.addView(dockAction("↻", "ОБНОВИТЬ") {
-            webView.reload()
-        }, LinearLayout.LayoutParams(0, -1, 1f))
-        dock.addView(dockAction("⌂", "В НАЧАЛО") {
+
+        dock.addView(navItem("Чаты", true) {
             webView.loadUrl(TELEGRAM_URL)
         }, LinearLayout.LayoutParams(0, -1, 1f))
+        dock.addView(navItem("Назад", false) {
+            if (webView.canGoBack()) webView.goBack()
+        }, LinearLayout.LayoutParams(0, -1, 1f))
+        dock.addView(navItem("Обновить", false) {
+            webView.reload()
+        }, LinearLayout.LayoutParams(0, -1, 1f))
+        dock.addView(navItem("•••", false) {
+            showAppMenu(dock)
+        }, LinearLayout.LayoutParams(0, -1, 0.8f))
         return dock
     }
 
-    private fun dockAction(symbol: String, caption: String, action: () -> Unit): View {
-        val item = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+    private fun navItem(label: String, selected: Boolean, action: () -> Unit): View {
+        return TextView(this).apply {
+            text = label
+            textSize = if (selected) 14f else 13f
             gravity = Gravity.CENTER
+            setTextColor(if (selected) Color.BLACK else Color.WHITE)
+            typeface = if (selected) Typeface.create("sans-serif", Typeface.BOLD) else Typeface.create("sans-serif", Typeface.NORMAL)
+            background = if (selected) pillBackground(Color.WHITE) else pillBackground(Color.TRANSPARENT)
             isClickable = true
             isFocusable = true
-            background = roundedBackground(0x00000000, 15, 0x00000000)
             setOnClickListener { action() }
         }
-        item.addView(TextView(this).apply {
-            text = symbol
-            textSize = 23f
-            gravity = Gravity.CENTER
-            setTextColor(0xFF65B8FF.toInt())
-            includeFontPadding = false
-        })
-        item.addView(TextView(this).apply {
-            text = caption
-            textSize = 8f
-            letterSpacing = 0.08f
-            gravity = Gravity.CENTER
-            setTextColor(0xFF9AA8BB.toInt())
-            includeFontPadding = false
-            setPadding(0, dp(2), 0, 0)
-        })
-        return item
     }
 
     private fun showAppMenu(anchor: View) {
@@ -189,23 +174,22 @@ class MainActivity : Activity() {
                 true
             }
             menu.add("О Dingram").setOnMenuItemClickListener {
-                Toast.makeText(this@MainActivity, "Dingram 1.2.0 • Telegram Web", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@MainActivity, "Dingram 1.2.1 • Telegram Web", Toast.LENGTH_LONG).show()
                 true
             }
             show()
         }
     }
 
-    private fun glassBackground(fill: Int, radius: Int) = GradientDrawable().apply {
+    private fun outlineBackground(fill: Int, radius: Int) = GradientDrawable().apply {
         setColor(fill)
         cornerRadius = dp(radius).toFloat()
-        setStroke(dp(1), 0x2EFFFFFF)
+        setStroke(dp(1), Color.WHITE)
     }
 
-    private fun roundedBackground(fill: Int, radius: Int, stroke: Int) = GradientDrawable().apply {
+    private fun pillBackground(fill: Int) = GradientDrawable().apply {
         setColor(fill)
-        cornerRadius = dp(radius).toFloat()
-        setStroke(dp(1), stroke)
+        cornerRadius = dp(35).toFloat()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
