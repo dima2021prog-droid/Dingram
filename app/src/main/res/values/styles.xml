@@ -2,8 +2,8 @@
 <resources>
     <style name="Theme.Dingram" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#55B5FF</item>
-        <item name="android:statusBarColor">#07090E</item>
+        <item name="android:colorAccent">#FFFFFF</item>
+        <item name="android:statusBarColor">#000000</item>
         <item name="android:navigationBarColor">#07090E</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowBackground">#07090E</item>
