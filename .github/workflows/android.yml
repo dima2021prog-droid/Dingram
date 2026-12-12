@@ -22,23 +22,21 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Prepare persistent signing key
-        if: ${{ secrets.DINGRAM_KEYSTORE_BASE64 != '' }}
+      - name: Build APK
         env:
-          KEYSTORE_BASE64: ${{ secrets.DINGRAM_KEYSTORE_BASE64 }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dingram-upload.jks"
-      - name: Build signed release APK
-        if: ${{ secrets.DINGRAM_KEYSTORE_BASE64 != '' }}
-        env:
-          DINGRAM_STORE_FILE: ${{ runner.temp }}/dingram-upload.jks
+          DINGRAM_KEYSTORE_BASE64: ${{ secrets.DINGRAM_KEYSTORE_BASE64 }}
           DINGRAM_STORE_PASSWORD: ${{ secrets.DINGRAM_STORE_PASSWORD }}
           DINGRAM_KEY_ALIAS: ${{ secrets.DINGRAM_KEY_ALIAS }}
           DINGRAM_KEY_PASSWORD: ${{ secrets.DINGRAM_KEY_PASSWORD }}
-        run: gradle assembleRelease
-      - name: Build debug APK (temporary fallback until signing secrets are added)
-        if: ${{ secrets.DINGRAM_KEYSTORE_BASE64 == '' }}
-        run: gradle assembleDebug
+        run: |
+          if [ -n "$DINGRAM_KEYSTORE_BASE64" ]; then
+            echo "$DINGRAM_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dingram-upload.jks"
+            export DINGRAM_STORE_FILE="$RUNNER_TEMP/dingram-upload.jks"
+            gradle assembleRelease
+          else
+            echo "Persistent signing key is not configured; building temporary debug APK."
+            gradle assembleDebug
+          fi
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
