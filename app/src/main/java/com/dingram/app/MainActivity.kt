@@ -8,22 +8,16 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
-import android.widget.ProgressBar
 import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
-    private lateinit var progress: ProgressBar
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val root = FrameLayout(this)
-        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            isIndeterminate = true
-            visibility = View.VISIBLE
-        }
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -34,7 +28,6 @@ class MainActivity : Activity() {
             settings.userAgentString = settings.userAgentString
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    progress.setVisibility(View.GONE)
                 }
 
                 override fun onReceivedError(
@@ -44,7 +37,6 @@ class MainActivity : Activity() {
                 ) {
                     if (request?.isForMainFrame == true) {
                         Toast.makeText(this@MainActivity, "Не удалось загрузить Telegram Web. Проверь интернет.", Toast.LENGTH_LONG).show()
-                        progress.visibility = View.GONE
                     }
                 }
             }
@@ -53,7 +45,6 @@ class MainActivity : Activity() {
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         root.addView(webView, FrameLayout.LayoutParams(-1, -1))
-        root.addView(progress, FrameLayout.LayoutParams(-1, dp(3)))
         setContentView(root)
 
         if (savedInstanceState == null) {
