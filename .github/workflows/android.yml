@@ -22,11 +22,28 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK
+      - name: Prepare persistent signing key
+        if: ${{ secrets.DINGRAM_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DINGRAM_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dingram-upload.jks"
+      - name: Build signed release APK
+        if: ${{ secrets.DINGRAM_KEYSTORE_BASE64 != '' }}
+        env:
+          DINGRAM_STORE_FILE: ${{ runner.temp }}/dingram-upload.jks
+          DINGRAM_STORE_PASSWORD: ${{ secrets.DINGRAM_STORE_PASSWORD }}
+          DINGRAM_KEY_ALIAS: ${{ secrets.DINGRAM_KEY_ALIAS }}
+          DINGRAM_KEY_PASSWORD: ${{ secrets.DINGRAM_KEY_PASSWORD }}
+        run: gradle assembleRelease
+      - name: Build debug APK (temporary fallback until signing secrets are added)
+        if: ${{ secrets.DINGRAM_KEYSTORE_BASE64 == '' }}
         run: gradle assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Dingram-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Dingram-apk
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
