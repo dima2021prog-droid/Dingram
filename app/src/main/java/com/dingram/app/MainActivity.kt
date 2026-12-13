@@ -295,60 +295,129 @@ class MainActivity : Activity() {
         val bubble = prefs.getInt("bubbleRadius", 20)
         val menu = prefs.getInt("menuRadius", 18)
         val font = prefs.getInt("fontScale", 100)
-        val spacing = prefs.getInt("spacing", 12)
+        val heading = prefs.getInt("headingScale", 105)
         val border = prefs.getInt("borderWidth", 1)
-        val compact = prefs.getBoolean("compactMode", false)
-        val details = prefs.getBoolean("detailsMode", true)
-        val contrast = prefs.getBoolean("highContrast", true)
+        val compactCss = if (prefs.getBoolean("compactMode", false)) ".chatlist-chat { min-height: 3.7rem !important; margin-block: 2px !important; } .chatlist { gap: 1px !important; }" else ""
+        val detailsCss = if (prefs.getBoolean("detailsMode", true)) ".chatlist-chat, .chat-input-wrapper, .btn-menu, .popup, .modal-dialog { outline: 1px solid rgba(255,255,255,.16) !important; outline-offset: 1px !important; }" else ""
+        val contrastCss = if (!prefs.getBoolean("highContrast", true)) ".chatlist-chat, .chat-input-wrapper, .btn-menu, .popup, .modal-dialog { border-color: rgba(255,255,255,.38) !important; }" else ""
+        val headingCss = if (heading != 100) ".sidebar-header__title, .dialog-title, .modal-title { font-size: calc(1em * $heading / 100) !important; }" else ""
+
         val css = """
             :root {
               color-scheme: dark !important;
-              --dingram-text: $textColor;
-              --dingram-radius: ${radius}px;
-              --dingram-bubble: ${bubble}px;
-              --dingram-menu: ${menu}px;
-              --dingram-font: ${font}%;
-              --dingram-gap: ${spacing}px;
-              --dingram-border: ${border}px;
+              --background-color: #000000 !important;
+              --surface-color: #000000 !important;
+              --surface-hover-color: #171717 !important;
+              --primary-text-color: $textColor !important;
+              --secondary-text-color: $textColor !important;
+              --border-color: rgba(255,255,255,.78) !important;
+              --input-search-border-color: rgba(255,255,255,.78) !important;
+              --primary-color: #FFFFFF !important;
+              --message-out-background-color: #111111 !important;
+              --message-in-background-color: #050505 !important;
+              --dingram-radius: \${radius}px;
+              --dingram-bubble-radius: \${bubble}px;
+              --dingram-menu-radius: \${menu}px;
+              --dingram-border: \${border}px;
             }
-            html, body { background:#000 !important; color:var(--dingram-text) !important; }
-            body, button, input, textarea, [contenteditable="true"] {
-              font-size: calc(1em * $font / 100) !important;
+            html { font-size: calc(16px * $font / 100) !important; background:#000 !important; }
+            html, body, #page-chats, .whole, #main-columns,
+            #column-left, #column-center, #column-right, .main-column,
+            .sidebar, .sidebar-content, .sidebar-slider-item, .chatlist-container,
+            #chatlist-container, .chatlist, .tabs-container, .tabs-tab {
+              background: #000000 !important; color: $textColor !important;
             }
-            .app, .app-wrapper, .whole, .sidebar, .left-column, .middle-column,
-            .chatlist, .chatlist-container, .chat, .chat-background, .column {
-              background-color:#000 !important; color:var(--dingram-text) !important;
+            .sidebar-header, .main-search-sidebar-header {
+              background:#000 !important; color:$textColor !important;
+              border-bottom:\${border}px solid rgba(255,255,255,.55) !important;
             }
-            .chatlist-chat, .chatlist-chatlist, .popup, .popup-menu, .menu,
-            .contextmenu, .modal, .modal-dialog, .Message, .bubble,
-            .input-message-container, .chat-input, .StickerSet {
-              border-radius:var(--dingram-radius) !important;
+            .sidebar-header__title, .sidebar-header__subtitle,
+            .dialog-title, .dialog-subtitle, .dialog-title-details {
+              color:$textColor !important;
             }
-            .popup, .popup-menu, .menu, .contextmenu, .modal, .modal-dialog {
-              background:#050505 !important;
-              border:var(--dingram-border) solid var(--dingram-text) !important;
-              color:var(--dingram-text) !important;
+            .chatlist { padding-inline:5px !important; }
+            .chatlist-chat {
+              background:#000 !important; color:$textColor !important;
+              border:\${border}px solid rgba(255,255,255,.68) !important;
+              border-radius:\${radius}px !important;
+              margin:5px 3px !important; padding-inline:10px !important;
+              box-sizing:border-box !important;
             }
-            .chatlist-chat, .chatlist-chatlist {
-              border-radius:var(--dingram-radius) !important;
+            .chatlist-chat.menu-open, .chatlist-chat.is-forum-open,
+            .chatlist-chat.is-dragover, .chatlist-chat:hover { background:#151515 !important; }
+            .chatlist-chat .dialog-title, .chatlist-chat .dialog-subtitle,
+            .chatlist-chat .dialog-title-details { color:$textColor !important; }
+            #column-center { border-inline:\${border}px solid rgba(255,255,255,.45) !important; }
+            .chat-input, .chat-input-container, .chat-input-wrapper,
+            .input-message-container {
+              background:#000 !important; color:$textColor !important;
+              border-radius:\${radius}px !important;
             }
-            .Message, .bubble, .message, .message-content {
-              border-radius:var(--dingram-bubble) !important;
+            .chat-input-wrapper {
+              border:\${border}px solid rgba(255,255,255,.82) !important;
+              box-shadow:none !important;
             }
-            button, [role="button"] { border-radius:var(--dingram-menu) !important; }
-            input, textarea, [contenteditable="true"] {
-              background:#050505 !important; color:var(--dingram-text) !important;
-              border-color:var(--dingram-text) !important;
+            .input-field-input, .input-search-input, input, textarea,
+            [contenteditable="true"] {
+              background:#050505 !important; color:$textColor !important;
+              border-color:rgba(255,255,255,.75) !important;
+              border-radius:\${menu}px !important; caret-color:#fff !important;
             }
-            * { scrollbar-color:#777 #000 !important; }
-            ${if (compact) ".chatlist-chat { min-height:48px !important; padding-top:4px !important; padding-bottom:4px !important; }" else ""}
-            ${if (details) ".popup, .modal, .chatlist-chat, .input-message-container { outline:var(--dingram-border) solid rgba(255,255,255,.75) !important; outline-offset:-1px !important; }" else ""}
-            ${if (!contrast) ".popup, .modal, .chatlist-chat, .input-message-container { border-color:#777 !important; }" else ""}
+            input::placeholder, textarea::placeholder { color:rgba(255,255,255,.58) !important; }
+            .bubble, .message, .message-content, .bubble-content {
+              border-radius:\${bubble}px !important; color:$textColor !important;
+            }
+            .popup, .popup-container, .popup-content, .popup-body,
+            .btn-menu, .btn-menu-items, .btn-menu-item, .contextmenu,
+            .menu, .modal, .modal-dialog {
+              background:#050505 !important; color:$textColor !important;
+              border:\${border}px solid rgba(255,255,255,.82) !important;
+              border-radius:\${menu}px !important;
+              box-shadow:0 12px 40px rgba(0,0,0,.72) !important;
+            }
+            .btn-menu-item, .btn-menu-item-text, .popup .row-title,
+            .popup .row-subtitle, .modal .modal-title, .modal .modal-body {
+              color:$textColor !important;
+            }
+            .btn-menu-item:hover, .btn-menu-item.hover { background:#202020 !important; }
+            .btn, .btn-icon, .btn-circle, .checkbox-box-border, .radio-box {
+              border-color:rgba(255,255,255,.8) !important;
+            }
+            .btn-primary, .btn-send { color:#000 !important; background:#fff !important; }
+            .btn-primary svg, .btn-send svg { color:#000 !important; }
+            $detailsCss
+            $compactCss
+            $contrastCss
+            $headingCss
+            ::-webkit-scrollbar { width:5px !important; height:5px !important; }
+            ::-webkit-scrollbar-thumb { background:#777 !important; border-radius:8px !important; }
+            ::-webkit-scrollbar-track { background:#000 !important; }
         """.trimIndent()
         val safeCss = css.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ")
-        webView.evaluateJavascript("(function(){var s=document.getElementById('dingram-custom-style');if(!s){s=document.createElement('style');s.id='dingram-custom-style';document.head.appendChild(s);}s.textContent='$safeCss';})();", null)
+        val js = """
+            (function() {
+              var css = '$safeCss';
+              function install() {
+                if (!document.head || !document.documentElement) return;
+                var style = document.getElementById('dingram-custom-style');
+                if (!style) {
+                  style = document.createElement('style');
+                  style.id = 'dingram-custom-style';
+                  document.head.appendChild(style);
+                }
+                if (style.textContent !== css) style.textContent = css;
+              }
+              install();
+              if (!window.__dingramThemeObserver) {
+                window.__dingramThemeObserver = new MutationObserver(function() {
+                  if (!document.getElementById('dingram-custom-style')) install();
+                });
+                window.__dingramThemeObserver.observe(document.documentElement, {childList:true, subtree:true});
+              }
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(js, null)
     }
-
     private fun actionRow(title: String, subtitle: String, action: () -> Unit): View {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
